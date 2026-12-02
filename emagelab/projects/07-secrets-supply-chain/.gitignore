@@ -1,0 +1,14 @@
+# Private signing keys
+*.key
+*.p12
+*.pfx
+
+# Unencrypted secrets
+plain-secret*.yaml
+plain-secret*.yml
+*.secret.yaml
+
+# Environment variables
+.env
+.env.*
+!.env.example

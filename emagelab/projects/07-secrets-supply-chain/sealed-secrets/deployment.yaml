@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secret-consumer
+  namespace: project-07
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secret-consumer
+  template:
+    metadata:
+      labels:
+        app: secret-consumer
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: consumer
+          image: busybox:1.37.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ -n "$DB_USER" ] && [ -n "$DB_PASS" ]; then
+                echo "Database credentials loaded successfully"
+              else
+                echo "Missing database credentials"
+                exit 1
+              fi
+              sleep 3600
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-creds
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: db-creds
+                  key: DB_PASS
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi

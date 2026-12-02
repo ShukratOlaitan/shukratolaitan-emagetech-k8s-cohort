@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: project-07
+  labels:
+    project: secrets-supply-chain
+    environment: lab
