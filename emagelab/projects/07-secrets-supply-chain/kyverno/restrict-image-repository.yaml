@@ -1,0 +1,39 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedValidatingPolicy
+metadata:
+  name: restrict-image-repository
+  namespace: project-07
+  labels:
+    project: secrets-supply-chain
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources:
+          - pods
+          - pods/ephemeralcontainers
+  variables:
+    - name: allContainers
+      expression: >-
+        object.spec.containers +
+        object.spec.?initContainers.orValue([]) +
+        object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.allContainers.all(c,
+          c.image.startsWith(
+            'docker.io/shukratolaitan/cohort-api:'
+          ) ||
+          c.image.startsWith(
+            'docker.io/shukratolaitan/cohort-api@sha256:'
+          )
+        )
+      message: >-
+        All container images must come from
+        docker.io/shukratolaitan/cohort-api
+        using a tag or SHA256 digest.

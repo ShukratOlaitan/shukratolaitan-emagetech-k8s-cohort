@@ -1,0 +1,17 @@
+# Project 07 - Single-node Kubernetes lab
+# Kyverno v1.20.0 / Helm chart 3.10.0
+
+admissionController:
+  replicas: 1
+
+backgroundController:
+  replicas: 1
+
+cleanupController:
+  replicas: 1
+
+reportsController:
+  replicas: 1
+
+crds:
+  install: true

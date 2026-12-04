@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secret-consumer
+  namespace: project-07
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secret-consumer
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: secret-consumer
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - |
+          if (!process.env.DB_USER || !process.env.DB_PASS) {
+            console.error("Required credentials are missing");
+            process.exit(1);
+          }
+          console.log("Database credentials loaded successfully.");
+          setInterval(() => {}, 1000);
+        command:
+        - node
+        - -e
+        env:
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              key: DB_USER
+              name: db-creds
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              key: DB_PASS
+              name: db-creds
+        image: docker.io/shukratolaitan/cohort-api@sha256:d8a70747278150f0ecea01b912d84c26f690d79aa34deb5c3e832aa1735b7c9f
+        name: consumer
+        readinessProbe:
+          exec:
+            command:
+            - node
+            - -e
+            - 'process.exit(process.env.DB_USER && process.env.DB_PASS ? 0 : 1)'
+          initialDelaySeconds: 2
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 100m
+            memory: 32Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi

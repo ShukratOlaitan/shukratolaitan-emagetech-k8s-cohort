@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: unauthorized-init-test
+  namespace: project-07
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: unauthorized-init
+      image: busybox:1.37.0
+      command: ["sh", "-c", "echo initializing"]
+  containers:
+    - name: api
+      image: docker.io/shukratolaitan/cohort-api:signed-1.0.0

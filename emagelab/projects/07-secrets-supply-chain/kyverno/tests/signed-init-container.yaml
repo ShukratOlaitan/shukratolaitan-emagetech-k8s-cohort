@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: signed-init-test
+  namespace: project-07
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  initContainers:
+    - name: signed-init
+      image: "docker.io/shukratolaitan/cohort-api:signed-1.0.0"
+      command: ["sh", "-c", "echo initializing"]
+  containers:
+    - name: api
+      image: "docker.io/shukratolaitan/cohort-api:signed-1.0.0"
