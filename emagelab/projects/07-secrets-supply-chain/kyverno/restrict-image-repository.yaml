@@ -7,8 +7,7 @@ metadata:
     project: secrets-supply-chain
 spec:
   validationActions:
-    - Audit
-    - Warn
+    - Deny
   failurePolicy: Fail
   matchConstraints:
     resourceRules:
