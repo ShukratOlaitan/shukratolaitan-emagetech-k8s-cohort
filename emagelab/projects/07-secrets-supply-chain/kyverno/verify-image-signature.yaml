@@ -1,0 +1,53 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedImageValidatingPolicy
+metadata:
+  name: verify-image-signature
+  namespace: project-07
+  labels:
+    project: secrets-supply-chain
+spec:
+  validationActions:
+    - Audit
+    - Warn
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources:
+          - pods
+          - pods/ephemeralcontainers
+  matchImageReferences:
+    - glob: "docker.io/shukratolaitan/cohort-api:*"
+    - glob: "docker.io/shukratolaitan/cohort-api@sha256:*"
+  validationConfigurations:
+    mutateDigest: true
+    verifyDigest: true
+    required: true
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2v9km+0OA/FRpcaP3HblL8O275Ea
+            Xrt6llX8Y8Em3+hP3VF+YNHB0VFjvAxUoav9QzFVRi7QITUuvMFzm2qFSg==
+            -----END PUBLIC KEY-----
+  validations:
+    - expression: >-
+        (
+          object.spec.containers.map(c, c.image) +
+          object.spec.?initContainers.orValue([]).map(c, c.image) +
+          object.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+        ).map(image,
+          verifyImageSignatures(image, [attestors.cosign])
+        ).all(result, result > 0)
+      message: >-
+        Container images must have a valid signature
+        from the trusted Project 07 Cosign signing key.
